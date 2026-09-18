@@ -1,4 +1,6 @@
-Originally forked from [pixeltris/TwitchAdSolutions](https://github.com/pixeltris/TwitchAdSolutions) (archived).
+Fork maintained by StealthyGazer, based on [ryanbr/TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions) and originally [pixeltris/TwitchAdSolutions](https://github.com/pixeltris/TwitchAdSolutions) (archived).
+
+Our changes currently cover **stable vaft only**: escaped worker-code values, validated player types, playlist error propagation, and restricted GraphQL requests. Automated regression tests pass; live Firefox ad blocking remains unverified. See [FORK.md](FORK.md) for our installation links and maintenance notes. The upstream recommendations below are retained as reference.
 
 # TwitchAdSolutions
 

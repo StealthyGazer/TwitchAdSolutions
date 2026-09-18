@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         TwitchAdSolutions (vaft)
-// @namespace    https://github.com/ryanbr/TwitchAdSolutions
-// @version      68.5.7
+// @namespace    https://github.com/StealthyGazer/TwitchAdSolutions
+// @version      68.5.8
 // @description  Multiple solutions for blocking Twitch ads (vaft)
-// @updateURL    https://github.com/ryanbr/TwitchAdSolutions/raw/master/vaft/vaft.user.js
-// @downloadURL  https://github.com/ryanbr/TwitchAdSolutions/raw/master/vaft/vaft.user.js
+// @updateURL    https://github.com/StealthyGazer/TwitchAdSolutions/raw/master/vaft/vaft.user.js
+// @downloadURL  https://github.com/StealthyGazer/TwitchAdSolutions/raw/master/vaft/vaft.user.js
 // @author       https://github.com/cleanlock/VideoAdBlockForTwitch#credits
 // @match        *://*.twitch.tv/*
 // @run-at       document-start
@@ -47,7 +47,7 @@
         }
     }
     'use strict';
-    const ourTwitchAdSolutionsVersion = 93;// Used to prevent conflicts with outdated versions of the scripts
+    const ourTwitchAdSolutionsVersion = 94;// Used to prevent conflicts with outdated versions of the scripts
     console.log('[AD DEBUG] TwitchAdSolutions vaft v' + ourTwitchAdSolutionsVersion + ' loading');
     if (typeof window.twitchAdSolutionsVersion !== 'undefined' && window.twitchAdSolutionsVersion >= ourTwitchAdSolutionsVersion) {
         console.log('[AD DEBUG] CONFLICT: vaft v' + ourTwitchAdSolutionsVersion + ' skipped — another script already active (v' + window.twitchAdSolutionsVersion + '). Remove duplicate scripts.');
@@ -368,7 +368,7 @@
                     ${replaceServerTimeInM3u8.toString()}
                     ${pruneStreamInfos.toString()}
                     ${createStreamInfo.toString()}
-                    const workerString = getWasmWorkerJs('${twitchBlobUrl.replaceAll("'", "%27")}');
+                    const workerString = getWasmWorkerJs(${JSON.stringify(String(twitchBlobUrl))});
                     declareOptions(self);
                     if (!self.__tasPruneInterval) {
                         self.__tasPruneInterval = setInterval(pruneStreamInfos, 5 * 60 * 1000);
@@ -383,12 +383,12 @@
                     BackupSwapFirst = ${BackupSwapFirst};
                     DisableAdSpoofing = ${DisableAdSpoofing};
                     SoftReloadNoStrip = ${SoftReloadNoStrip};
-                    ForceAccessTokenPlayerType = '${ForceAccessTokenPlayerType}';
-                    GQLDeviceID = ${GQLDeviceID ? "'" + GQLDeviceID + "'" : null};
-                    AuthorizationHeader = ${AuthorizationHeader ? "'" + AuthorizationHeader + "'" : undefined};
-                    ClientIntegrityHeader = ${ClientIntegrityHeader ? "'" + ClientIntegrityHeader + "'" : null};
-                    ClientVersion = ${ClientVersion ? "'" + ClientVersion + "'" : null};
-                    ClientSession = ${ClientSession ? "'" + ClientSession + "'" : null};
+                    ForceAccessTokenPlayerType = ${JSON.stringify(ForceAccessTokenPlayerType)};
+                    GQLDeviceID = ${JSON.stringify(GQLDeviceID)};
+                    AuthorizationHeader = ${JSON.stringify(AuthorizationHeader)};
+                    ClientIntegrityHeader = ${JSON.stringify(ClientIntegrityHeader)};
+                    ClientVersion = ${JSON.stringify(ClientVersion)};
+                    ClientSession = ${JSON.stringify(ClientSession)};
                     self.addEventListener('message', function(e) {
                         if (e.data.key == 'UpdateClientVersion') {
                             ClientVersion = e.data.value;
@@ -579,7 +579,7 @@
                             }
                         };
                         realFetch(url, options).then(function(response) {
-                            processAfter(response);
+                            return processAfter(response);
                         })['catch'](function(err) {
                             reject(err);
                         });
@@ -715,7 +715,7 @@
                             }
                         };
                         realFetch(url, options).then(function(response) {
-                            processAfter(response);
+                            return processAfter(response);
                         })['catch'](function(err) {
                             reject(err);
                         });
@@ -2836,6 +2836,9 @@
         });
     }
     async function handleWorkerFetchRequest(fetchRequest) {
+        if (fetchRequest.url !== 'https://gql.twitch.tv/gql') {
+            return { id: fetchRequest.id, error: 'Blocked unexpected worker request destination' };
+        }
         // 5s AbortController timeout. The worker uses this path for GQL requests
         // (access tokens + ad-spoof beacons). Without a timeout, a hung GQL endpoint
         // would block the worker's backup-search loop indefinitely (until browser's
@@ -2881,7 +2884,7 @@
         window.realFetch = realFetch;
         window.fetch = maskAsNative(function(url, init) {
             if (typeof url === 'string') {
-                if (url.includes('gql')) {
+                if (new URL(url, document.baseURI).origin === 'https://gql.twitch.tv' && init?.headers) {
                     let deviceId = init.headers['X-Device-Id'];
                     if (typeof deviceId !== 'string') {
                         deviceId = init.headers['Device-ID'];
@@ -3027,7 +3030,7 @@
             EarlyReloadPollThreshold = lsEarlyReload;
         }
         const lsPlayerType = localStorage.getItem('twitchAdSolutions_playerType');
-        if (lsPlayerType !== null) {
+        if (['site', 'popout', 'embed', 'autoplay', 'mobile_web'].includes(lsPlayerType)) {
             ForceAccessTokenPlayerType = lsPlayerType;
         }
         const lsPinBackup = localStorage.getItem('twitchAdSolutions_pinBackupPlayerType');
