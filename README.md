@@ -1,4 +1,6 @@
-Originally forked from [pixeltris/TwitchAdSolutions](https://github.com/pixeltris/TwitchAdSolutions) (archived).
+Fork maintained by StealthyGazer, based on [ryanbr/TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions) and originally [pixeltris/TwitchAdSolutions](https://github.com/pixeltris/TwitchAdSolutions) (archived).
+
+Our changes cover **stable vaft only**: an escaped worker blob URL, validated player types, and a restricted worker request bridge (upstream has since adopted our other fixes). Automated regression tests pass; live Firefox ad blocking remains unverified. See [FORK.md](FORK.md) for our installation links and maintenance notes. The upstream recommendations below are retained as reference.
 
 # TwitchAdSolutions
 

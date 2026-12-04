@@ -8,9 +8,13 @@ on:
   push:
     paths:
       - "**/*.js"
+      - "tests/*.cjs"
+      - ".github/workflows/validate.yml"
   pull_request:
     paths:
       - "**/*.js"
+      - "tests/*.cjs"
+      - ".github/workflows/validate.yml"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -43,3 +47,8 @@ jobs:
 
     - name: Run shipped-source tests
       run: node tests/test-shipped.js
+
+    - name: Check stable vaft hardening
+      run: |
+        node --test tests/hardening.test.cjs
+        TEST_USERSCRIPT=1 node --test tests/hardening.test.cjs
